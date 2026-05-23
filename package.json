@@ -1,0 +1,80 @@
+{
+  "name": "weather-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Windows desktop weather app with AQI, humidity, and 7-day forecast.",
+  "author": "Your Name",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "keywords": [
+    "electron",
+    "react",
+    "weather",
+    "aqi",
+    "desktop-app"
+  ],
+  "scripts": {
+    "dev": "concurrently -n renderer,build,electron -c cyan,yellow,magenta \"npm:dev:renderer\" \"npm:dev:electron:build\" \"npm:dev:electron\"",
+    "dev:renderer": "vite",
+    "dev:electron:build": "tsup --config tsup.electron.config.ts --watch",
+    "dev:electron": "wait-on http://127.0.0.1:5173 dist-electron/main.cjs dist-electron/preload.cjs && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .",
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:renderer": "tsc -b && vite build",
+    "build:electron": "tsup --config tsup.electron.config.ts",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && node scripts/dist-win.mjs",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "build": {
+    "appId": "com.codex.weatherdesktop",
+    "productName": "Weather Desktop",
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release-build"
+    },
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.12.4",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
+    "electron": "^42.2.0",
+    "electron-builder": "^26.8.1",
+    "eslint": "^10.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.6.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.22.3",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.59.2",
+    "vite": "^8.0.12",
+    "wait-on": "^9.0.10"
+  }
+}
